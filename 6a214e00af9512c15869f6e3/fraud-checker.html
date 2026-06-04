@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发防骗小助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+            background-color: #F5F0E8;
+            color: #333;
+            font-size: 22px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            color: #8B4513;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 20px;
+            color: #666;
+        }
+
+        .input-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-label {
+            font-size: 22px;
+            color: #555;
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 20px;
+            font-size: 22px;
+            border: 3px solid #D4C4A8;
+            border-radius: 16px;
+            background-color: #FFFEF8;
+            color: #333;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        textarea::placeholder {
+            color: #999;
+            font-size: 20px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8B4513;
+        }
+
+        .check-btn {
+            width: 100%;
+            min-height: 70px;
+            padding: 15px 30px;
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+            background-color: #8B0000;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: inherit;
+        }
+
+        .check-btn:hover {
+            background-color: #A52A2A;
+        }
+
+        .check-btn:active {
+            background-color: #6B0000;
+        }
+
+        .result-section {
+            width: 100%;
+            min-height: 120px;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+        }
+
+        .result-danger {
+            background-color: #FFE4E1;
+            color: #8B0000;
+            border: 3px solid #CD5C5C;
+            display: flex;
+        }
+
+        .result-safe {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+            border: 3px solid #81C784;
+            display: flex;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #FFF8DC;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 22px;
+            color: #8B4513;
+            font-weight: bold;
+            width: 100%;
+            max-width: 700px;
+            border: 2px solid #E8D5A3;
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                font-size: 20px;
+                padding: 20px 15px;
+            }
+
+            .header h1 {
+                font-size: 30px;
+            }
+
+            textarea {
+                font-size: 20px;
+                min-height: 150px;
+            }
+
+            .check-btn {
+                font-size: 22px;
+                min-height: 60px;
+            }
+
+            .result-section {
+                font-size: 20px;
+            }
+
+            .footer {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>银发防骗小助手</h1>
+            <p>守护您的钱袋子，让骗子无机可乘</p>
+        </div>
+
+        <div class="input-section">
+            <label class="input-label" for="messageInput">收到的短信内容：</label>
+            <textarea 
+                id="messageInput" 
+                placeholder="把收到的短信内容贴在这里"
+            ></textarea>
+        </div>
+
+        <button class="check-btn" onclick="checkMessage()">
+            帮我看看是不是骗子
+        </button>
+
+        <div id="result" class="result-section"></div>
+    </div>
+
+    <div class="footer">
+        拿不准的，先挂断，问家人或打110
+    </div>
+
+    <script>
+        function checkMessage() {
+            const input = document.getElementById('messageInput');
+            const result = document.getElementById('result');
+            const text = input.value.trim();
+
+            if (!text) {
+                result.className = 'result-section result-danger';
+                result.style.display = 'flex';
+                result.innerHTML = '<div><div class="icon">⚠️</div><div>请先输入短信内容</div></div>';
+                return;
+            }
+
+            const dangerWords = [
+                '转账', '安全账户', '涉嫌', '法院', '公安局', 
+                '冻结', '验证码', '汇款', '洗钱', '通缉令'
+            ];
+
+            const hasDangerWord = dangerWords.some(word => text.includes(word));
+
+            if (hasDangerWord) {
+                result.className = 'result-section result-danger';
+                result.style.display = 'flex';
+                result.innerHTML = '<div><div class="icon">⚠️</div><div>这很可能是诈骗！<br>真的公安局不会打电话要钱。</div></div>';
+            } else {
+                result.className = 'result-section result-safe';
+                result.style.display = 'flex';
+                result.innerHTML = '<div>暂未发现明显诈骗特征，<br>但涉及钱的，一定要先问子女！</div>';
+            }
+        }
+
+        // 支持回车键快捷检测（Ctrl+Enter）
+        document.getElementById('messageInput').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                checkMessage();
+            }
+        });
+    </script>
+</body>
+</html>
